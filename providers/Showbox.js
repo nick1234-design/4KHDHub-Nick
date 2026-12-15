@@ -1254,7 +1254,7 @@ const _searchAndExtractShowboxUrl = async (searchTerm, originalTmdbTitle, mediaY
 // MODIFICATION: Enhanced for better anime and title matching
 const getShowboxUrlFromTmdbInfo = async (tmdbType, tmdbId, regionPreference = null) => {
     const urlCacheSubDir = 'showbox_final_url';
-    const urlCacheKey = `v3_${tmdbType}_${tmdbId}.json`;
+    const urlCacheKey = `v4_${tmdbType}_${tmdbId}.json`;
     const disableCache = process.env.DISABLE_CACHE === 'true';
 
     // 1. Check for the final, validated URL in the cache first.
@@ -1474,10 +1474,9 @@ const getShowboxUrlFromTmdbInfo = async (tmdbType, tmdbId, regionPreference = nu
         if (finalResult && finalResult.showboxUrl) {
             console.log(`  [Final URL Cache] SAVING result for ${tmdbType}/${tmdbId}: ${finalResult.showboxUrl}`);
             await saveToCache(urlCacheKey, finalResult, urlCacheSubDir);
-        } else {
-            console.log(`  [Final URL Cache] SAVING 'NO_URL_FOUND' for ${tmdbType}/${tmdbId}.`);
-            await saveToCache(urlCacheKey, { showboxUrl: 'NO_URL_FOUND' }, urlCacheSubDir);
         }
+        // Do not cache failed URL discovery. A temporary ShowBox/proxy/parser failure
+        // must not permanently poison this TMDB item's lookup cache.
     }
 
     console.timeEnd('getShowboxUrlFromTmdbInfo_total');
