@@ -2,7 +2,7 @@
 
 const axios = require('axios');
 
-const ALLOWED_HOST_SUFFIXES = ['febbox.com', 'shegu.net'];
+const ALLOWED_HOST_SUFFIXES = ['febcloud.com', 'febbox.com', 'shegu.net'];
 
 const PREFERRED_EXTENSIONS = /\.(mp4|m4v|webm|mkv)(\?|$)/i;
 
