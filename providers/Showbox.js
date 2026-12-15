@@ -1654,12 +1654,7 @@ class ShowBoxScraper {
             'Accept-Encoding': 'gzip, deflate, br',
             'Connection': 'keep-alive',
             'Upgrade-Insecure-Requests': '1',
-            'Sec-Fetch-Dest': 'document',
-            'Sec-Fetch-Mode': 'navigate',
-            'Sec-Fetch-Site': 'same-origin',
-            'Sec-Fetch-User': '?1',
-            'DNT': '1',
-            'Sec-GPC': '1'
+            'Referer': 'https://www.showbox.media/'
         };
     }
 
@@ -1773,8 +1768,16 @@ class ShowBoxScraper {
             console.timeEnd(timerLabel);
             return responseData;
         } catch (error) {
-            const errorMessage = error.response ? `${error.message} (Status: ${error.response.status})` : error.message;
-            console.log(`ShowBoxScraper: Request failed for ${url}: ${errorMessage}`);
+            const status = error.response?.status;
+            const responseHeaders = error.response?.headers || {};
+            const responseBody = error.response?.data;
+            const bodyPreview = typeof responseBody === 'string'
+                ? responseBody.slice(0, 300).replace(/\\s+/g, ' ')
+                : responseBody ? JSON.stringify(responseBody).slice(0, 300) : '';
+            console.log(`ShowBoxScraper: Request failed for ${url}: ${error.message} (Status: ${status || 'no response'})`);
+            if (status) {
+                console.log(`[ShowBox HTTP Diagnostic] status=${status}, server=${responseHeaders.server || 'n/a'}, cf-ray=${responseHeaders['cf-ray'] || 'n/a'}, content-type=${responseHeaders['content-type'] || 'n/a'}, body=${bodyPreview}`);
+            }
             console.timeEnd(timerLabel);
             return null;
         }
