@@ -95,7 +95,7 @@ function toStream(l, fileName, { isHls }) {
       fileName || l.name || ''
     ),
     filename: fileName || l.name || 'video',
-    provider: 'FebBox',
+    provider: 'FebCloud',
     isHls,
   };
 }
@@ -318,7 +318,7 @@ function extractShareKey(input) {
   const trimmed = input.trim();
 
   const m = trimmed.match(
-    /febbox\.com\/share\/([A-Za-z0-9_-]+)/i
+    /(?:febbox|febcloud)\.com\/share\/([A-Za-z0-9_-]+)/i
   );
 
   if (m) return m[1];
