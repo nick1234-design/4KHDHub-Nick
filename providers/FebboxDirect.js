@@ -20,7 +20,7 @@ function normalizeShareKey(value) {
   const trimmed = value.trim();
 
   const match = trimmed.match(
-    /febbox\.com\/share\/([A-Za-z0-9_-]+)/i
+    /(?:febbox|febcloud)\.com\/share\/([A-Za-z0-9_-]+)/i
   );
 
   if (match) {
