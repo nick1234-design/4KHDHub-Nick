@@ -16,10 +16,11 @@ const METRIC = {
   FEBBOX_RATE_LIMITED: 'FEBBOX_RATE_LIMITED'
 };
 
-// SSRF hardening: only contact the official FebBox host.
-const FEBBOX_ORIGIN = 'https://www.febbox.com';
+// SSRF hardening: only contact the official FebCloud host (legacy FebBox host is retained for compatibility).
+const FEBBOX_ORIGIN = (process.env.FEBCLOUD_ORIGIN || 'https://www.febcloud.com').replace(/\/$/, '');
 
 const ALLOWED_HOSTS = new Set([
+  'www.febcloud.com',
   'www.febbox.com'
 ]);
 

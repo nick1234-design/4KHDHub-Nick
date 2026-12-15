@@ -297,8 +297,10 @@ const fetchStreamSize = async (url) => {
 
 // MODIFICATION: Removed hardcoded SCRAPER_API_KEY
 // const SCRAPER_API_KEY = '96845d13e7a0a0d40fb4f148cd135ddc'; 
-const FEBBOX_PLAYER_URL = "https://www.febbox.com/file/player";
-const FEBBOX_FILE_SHARE_LIST_URL = "https://www.febbox.com/file/file_share_list";
+// FebCloud is the current service brand. The origin remains configurable.
+const FEBCLOUD_ORIGIN = (process.env.FEBCLOUD_ORIGIN || "https://www.febcloud.com").replace(/\/$/, "");
+const FEBBOX_PLAYER_URL = `${FEBCLOUD_ORIGIN}/file/player`;
+const FEBBOX_FILE_SHARE_LIST_URL = `${FEBCLOUD_ORIGIN}/file/file_share_list`;
 // MODIFICATION: Remove SCRAPER_API_URL
 // const SCRAPER_API_URL = 'https://api.scraperapi.com/';
 const TMDB_API_KEY = '439c478a771f35c05022f9feabcca01c';
@@ -1734,7 +1736,7 @@ class ShowBoxScraper {
         // Get the cookie with region preference if site requires it
         let cookieValue = null;
         // Skip cookie for ScraperAPI requests, as it handles cookies differently
-        if (url.includes('febbox.com') && !isUsingScraperApi) {
+        if (/(?:febbox|febcloud)\.com/i.test(url) && !isUsingScraperApi) {
             if (this.regionPreference) {
                 console.log(`[ShowBoxScraper] Getting cookie with explicit region preference: ${this.regionPreference}`);
                 cookieValue = await getCookieForRequest(this.regionPreference, this.userCookie);
@@ -1906,9 +1908,9 @@ class ShowBoxScraper {
                 const $ = cheerio.load(htmlContent);
                 let directFebboxLink = null;
 
-                $('a[href*="febbox.com/share/"]').each((i, elem) => {
+                $('a[href*="febbox.com/share/"], a[href*="febcloud.com/share/"]').each((i, elem) => {
                     const href = $(elem).attr('href');
-                    if (href && href.includes("febbox.com/share/")) {
+                    if (href && /(?:febbox|febcloud)\.com\/share\//i.test(href)) {
                         directFebboxLink = href;
                         return false;
                     }
@@ -1916,7 +1918,7 @@ class ShowBoxScraper {
 
                 if (!directFebboxLink) {
                     const scriptContents = $('script').map((i, el) => $(el).html()).get().join('\n');
-                    const shareKeyMatch = scriptContents.match(/['"](https?:\/\/www\.febbox\.com\/share\/[a-zA-Z0-9-]+)['"]/);
+                    const shareKeyMatch = scriptContents.match(/['"](https?:\/\/www\.(?:febbox|febcloud)\.com\/share\/[a-zA-Z0-9-]+)['"]/);
                     if (shareKeyMatch && shareKeyMatch[1]) {
                         directFebboxLink = shareKeyMatch[1];
                     }
