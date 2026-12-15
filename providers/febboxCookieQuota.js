@@ -11,6 +11,8 @@ const path = require('path');
 const crypto = require('crypto');
 const axios = require('axios');
 
+const FEBCLOUD_ORIGIN = (process.env.FEBCLOUD_ORIGIN || 'https://www.febcloud.com').replace(/\/$/, '');
+
 const QUOTA_BYTES = parseInt(process.env.FEBBOX_COOKIE_QUOTA_BYTES, 10) || (10 * 1024 * 1024 * 1024); // 10GB default
 const RESET_HOURS = parseFloat(process.env.FEBBOX_COOKIE_QUOTA_RESET_HOURS) || 24; // febbox quota resets daily
 
@@ -29,14 +31,14 @@ const phpSessionId = process.env.FEBBOX_PHPSESSID;
 const finalCookieHeader = cookieHeader;
 
         const response = await axios.get(
-            'https://www.febbox.com/console/user_cards',
+            `${FEBCLOUD_ORIGIN}/console/user_cards`,
             {
                 headers: {
     'User-Agent': 'Mozilla/5.0',
     'Accept': 'application/json, text/javascript, */*; q=0.01',
     'Accept-Language': 'en-US,en;q=0.9',
-    'Referer': 'https://www.febbox.com/',
-    'Origin': 'https://www.febbox.com',
+    'Referer': `${FEBCLOUD_ORIGIN}/`,
+    'Origin': FEBCLOUD_ORIGIN,
     'X-Requested-With': 'XMLHttpRequest',
     'Cookie': finalCookieHeader
 },
